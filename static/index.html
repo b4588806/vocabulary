@@ -1,0 +1,1835 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TOEIC 萬字學習系統</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f7f6f2;--bg2:#fff;--bg3:#f0ede6;--bg4:#e4e0d7;
+  --text:#18181b;--text2:#52525b;--text3:#a1a1aa;
+  --bd:#e2dfd7;--bd2:#c8c5be;
+  --blue:#2563eb;--bluebg:#eff6ff;--blueb:#bfdbfe;
+  --green:#16a34a;--greenbg:#f0fdf4;--greenb:#bbf7d0;
+  --red:#dc2626;--redbg:#fef2f2;--redb:#fecaca;
+  --amber:#d97706;--amberbg:#fffbeb;--amberb:#fde68a;
+  --purple:#7c3aed;--purplebg:#f5f3ff;
+  --teal:#0d9488;
+  --r:10px;--rs:6px;
+}
+body{font-family:'Noto Sans TC',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5}
+.wrap{max-width:1000px;margin:0 auto;padding:1rem}
+
+/* ── Top bar ── */
+.topbar{display:flex;align-items:center;gap:8px;margin-bottom:1.1rem;padding-bottom:.9rem;border-bottom:1px solid var(--bd);flex-wrap:wrap}
+.logo{font-size:15px;font-weight:800;flex:1;white-space:nowrap}
+.logo em{color:var(--blue);font-style:normal}
+.logo small{font-size:10px;background:var(--bluebg);color:var(--blue);border:1px solid var(--blueb);padding:1px 6px;border-radius:4px;font-weight:700;vertical-align:middle;margin-left:6px}
+.ts{text-align:center;min-width:54px}
+.ts-n{font-size:17px;font-weight:700;display:block}
+.ts-l{font-size:10px;color:var(--text3)}
+.api-status{font-size:10px;padding:2px 8px;border-radius:4px;font-weight:700}
+.api-ok{background:var(--greenbg);color:var(--green);border:1px solid var(--greenb)}
+.api-err{background:var(--redbg);color:var(--red);border:1px solid var(--redb)}
+
+/* ── Tabs ── */
+.tabs{display:flex;gap:3px;background:var(--bg3);padding:4px;border-radius:var(--r);margin-bottom:1.1rem;overflow-x:auto}
+.tab{padding:7px 12px;border-radius:var(--rs);font-size:12px;font-weight:600;cursor:pointer;border:none;background:transparent;color:var(--text2);white-space:nowrap;transition:all .15s;flex-shrink:0}
+.tab.on{background:var(--bg2);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.sec{display:none}.sec.on{display:block}
+
+/* ── Cards ── */
+.card{background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r);padding:1rem;margin-bottom:.9rem}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;margin-bottom:.9rem}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.9rem;margin-bottom:.9rem}
+@media(max-width:620px){.g2,.g3{grid-template-columns:1fr}}
+.stat-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:.9rem}
+@media(max-width:560px){.stat-row{grid-template-columns:repeat(3,1fr)}}
+.stat{background:var(--bg3);border-radius:var(--rs);padding:.7rem;text-align:center}
+.stat-n{font-size:22px;font-weight:700}
+.stat-l{font-size:10px;color:var(--text3);margin-top:2px}
+.st{font-size:13px;font-weight:700;margin-bottom:.6rem}
+.sb{font-size:12px;color:var(--text2);line-height:1.7;margin-bottom:.9rem}
+
+/* ── Badges ── */
+.b{display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px}
+.ba1{background:#dbeafe;color:#1d4ed8}
+.ba2{background:#dcfce7;color:#15803d}
+.bb1{background:#fef9c3;color:#a16207}
+.bb2{background:#fee2e2;color:#b91c1c}
+.bc1{background:#f3e8ff;color:#7e22ce}
+.bpos{background:var(--bg3);color:var(--text2)}
+.bcat{background:var(--bg3);color:var(--text2);font-size:10px}
+
+/* ── Progress bar ── */
+.pb{height:5px;background:var(--bg4);border-radius:3px;margin:4px 0}
+.pbf{height:5px;border-radius:3px;background:var(--blue);transition:width .4s}
+.pbg{background:var(--green)}
+
+/* ── Flashcard ── */
+.fc{min-height:200px;background:var(--bg2);border:1.5px solid var(--bd);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:1.5rem 1.25rem;text-align:center;transition:border-color .2s;margin-bottom:.9rem}
+.fc:hover{border-color:var(--blue)}
+.fc-en{font-size:38px;font-weight:800;letter-spacing:-1px;margin-bottom:6px}
+.fc-ph{font-size:12px;color:var(--text3);font-family:monospace;margin-bottom:10px}
+.fc-zh{font-size:22px;font-weight:700;margin-bottom:10px}
+.fc-ex{background:var(--bg3);border-radius:var(--rs);padding:.7rem 1rem;max-width:420px;text-align:left;margin-top:6px}
+.fc-ex-en{font-size:13px;font-weight:600;margin-bottom:3px}
+.fc-ex-zh{font-size:11px;color:var(--text2)}
+.fc-pron{background:var(--amberbg);border:1px solid var(--amberb);border-radius:var(--rs);padding:5px 10px;font-size:11px;color:#92400e;margin-top:8px;max-width:380px}
+.fc-hint{font-size:11px;color:var(--text3);margin-top:.9rem}
+.fc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem;font-size:12px;color:var(--text2)}
+.dots{display:flex;gap:3px}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--bd2)}
+.dot.on{background:var(--blue)}
+
+/* ── Rate buttons ── */
+.rr{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin-bottom:.9rem}
+.rb{padding:9px 18px;border-radius:var(--rs);font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid;transition:all .15s}
+.rb:hover{transform:translateY(-1px)}
+.r1{border-color:var(--red);color:var(--red)}.r1:hover{background:var(--redbg)}
+.r2{border-color:var(--amber);color:var(--amber)}.r2:hover{background:var(--amberbg)}
+.r3{border-color:var(--green);color:var(--green)}.r3:hover{background:var(--greenbg)}
+.r4{border-color:var(--blue);color:var(--blue)}.r4:hover{background:var(--bluebg)}
+
+/* ── Buttons ── */
+.br{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin-bottom:.9rem}
+.btn{padding:8px 16px;border:1.5px solid var(--bd2);border-radius:var(--rs);font-size:12px;cursor:pointer;background:var(--bg2);color:var(--text2);font-weight:600;transition:all .15s}
+.btn:hover{border-color:var(--blue);color:var(--blue)}
+.btn-p{background:var(--blue);color:#fff;border-color:var(--blue)}.btn-p:hover{background:#1d4ed8;color:#fff}
+.btn-sm{padding:5px 9px;font-size:11px}
+
+/* ── Filters ── */
+.ft{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:.9rem}
+.ftag{padding:4px 10px;border:1.5px solid var(--bd);border-radius:20px;font-size:11px;cursor:pointer;background:transparent;color:var(--text2);font-weight:600;transition:all .15s}
+.ftag:hover{border-color:var(--blue);color:var(--blue)}
+.ftag.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+/* ── Context / Quiz ── */
+.sb-box{background:var(--bg3);border-radius:var(--rs);padding:.85rem 1.1rem;font-size:15px;line-height:1.85;margin-bottom:.6rem}
+.sb-tr{font-size:12px;color:var(--text2);margin-bottom:.9rem;padding:0 .2rem}
+.blank{display:inline-block;min-width:80px;border-bottom:2.5px solid var(--blue);text-align:center;font-weight:700;color:var(--blue)}
+.og{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:.9rem}
+.opt{padding:10px 13px;border:1.5px solid var(--bd);border-radius:var(--rs);font-size:13px;font-weight:600;cursor:pointer;background:var(--bg2);color:var(--text);text-align:left;transition:all .15s}
+.opt:hover:not(.oc):not(.ow){border-color:var(--blue);background:var(--bluebg)}
+.oc{border-color:var(--green)!important;background:var(--greenbg)!important;color:var(--green)!important}
+.ow{border-color:var(--red)!important;background:var(--redbg)!important;color:var(--red)!important}
+.fb{padding:.7rem 1rem;border-radius:var(--rs);font-size:12px;line-height:1.7;margin-bottom:.9rem}
+.fbok{background:var(--greenbg);color:#166534;border:1px solid var(--greenb)}
+.fbno{background:var(--redbg);color:#991b1b;border:1px solid var(--redb)}
+
+/* ── Word list ── */
+.wh{display:grid;grid-template-columns:22px 110px 1fr 66px 44px;gap:8px;padding:6px 4px;font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.5px;border-bottom:2px solid var(--bd)}
+.wr{display:grid;grid-template-columns:22px 110px 1fr 66px 44px;gap:8px;padding:8px 4px;border-bottom:1px solid var(--bd);align-items:center}
+.wr:hover{background:var(--bg3)}
+.we{font-weight:700;font-size:13px}
+.wz{font-size:12px;color:var(--text2)}
+.ws{font-size:11px;color:var(--text3);text-align:right}
+.ld{width:7px;height:7px;border-radius:50%;display:inline-block}
+.l0{background:#c4c2bb}.l1{background:var(--green)}.l2{background:var(--amber)}.l3{background:var(--red)}
+
+/* ── Input ── */
+input[type=text],select{padding:8px 11px;border:1.5px solid var(--bd);border-radius:var(--rs);font-size:12px;background:var(--bg2);color:var(--text);outline:none;transition:border .15s}
+input[type=text]:focus,select:focus{border-color:var(--blue)}
+.sr{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:.9rem}
+
+/* ── Grammar ── */
+.gc{border:1px solid var(--bd);border-radius:var(--r);overflow:hidden;margin-bottom:.75rem}
+.gh{padding:10px 1rem;background:var(--bg3);font-weight:700;font-size:12px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;color:var(--text)}
+.gh:hover{background:var(--bd)}
+.gb{padding:1rem;font-size:12px;line-height:1.8;display:none;color:var(--text)}
+.gb.open{display:block}
+.gr{background:var(--bluebg);border:1px solid var(--blueb);border-radius:var(--rs);padding:7px 11px;margin-bottom:8px;color:#1e3a8a;font-weight:600;font-size:12px}
+.gx{background:var(--bg3);border-left:3px solid var(--blue);padding:7px 12px;border-radius:0 var(--rs) var(--rs) 0;margin:4px 0}
+.gxe{font-weight:600;margin-bottom:2px}
+.gxz{color:var(--text2);font-size:11px}
+
+/* ── Spinner ── */
+.spin{display:inline-block;width:16px;height:16px;border:2px solid var(--bd2);border-top-color:var(--blue);border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading{color:var(--text3);font-size:12px;padding:1rem;text-align:center}
+.pager{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--text2);margin-top:.75rem;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="logo">TOEIC 英文萬字學習系統 <em></em><small>v3.0</small></div>
+  <span class="api-status" id="api-status">⟳ 連線中</span>
+  <div class="ts"><span class="ts-n" id="h-learned">—</span><span class="ts-l">已學</span></div>
+  <div class="ts"><span class="ts-n" id="h-due">—</span><span class="ts-l">待複習</span></div>
+  <div class="ts"><span class="ts-n" id="h-total">—</span><span class="ts-l">總單字</span></div>
+  <div class="ts"><span class="ts-n" id="h-acc">—</span><span class="ts-l">正確率</span></div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab on" onclick="go('home')">📊 首頁</button>
+  <button class="tab" onclick="go('flash')">🃏 閃卡</button>
+  <button class="tab" onclick="go('ctx')">💬 情境</button>
+  <button class="tab" onclick="go('quiz')">📝 測驗</button>
+  <button class="tab" onclick="go('drill')">⚡ 搭配詞</button>
+  <button class="tab" onclick="go('gram')">📖 文法</button>
+  <button class="tab" onclick="go('wl')">📋 單字庫</button>
+  <button class="tab" onclick="go('teacher')" style="background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border-radius:6px">🎓 AI老師</button>
+</div>
+
+<!-- ══ HOME ══ -->
+<div class="sec on" id="sec-home">
+  <div class="stat-row">
+    <div class="stat"><div class="stat-n" id="d-learned">—</div><div class="stat-l">已學單字</div></div>
+    <div class="stat"><div class="stat-n" id="d-due">—</div><div class="stat-l">今日待複習</div></div>
+    <div class="stat"><div class="stat-n" id="d-mastered">—</div><div class="stat-l">已熟悉 ⭐</div></div>
+    <div class="stat"><div class="stat-n" id="d-acc">—</div><div class="stat-l">正確率</div></div>
+    <div class="stat"><div class="stat-n" id="d-total">—</div><div class="stat-l">收錄總數</div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="st">📚 主題學習進度</div><div id="cat-prog"></div></div>
+    <div class="card">
+      <div class="st">🎓 CEFR 程度分布</div><div id="cefr-prog"></div>
+      <div class="st" style="margin-top:.9rem">💡 每日學習建議</div>
+      <div id="home-tip" style="font-size:12px;color:var(--text2);line-height:1.7"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="st">🎯 今日推薦學習（前10個未學單字）</div>
+    <div id="home-plan"></div>
+    <div style="margin-top:.75rem;display:flex;gap:7px;flex-wrap:wrap">
+      <button class="btn btn-p" onclick="go('flash')">開始閃卡練習</button>
+      <button class="btn" onclick="go('quiz')">隨機測驗</button>
+      <button class="btn" onclick="go('ctx')">情境填空</button>
+    </div>
+  </div>
+  <div class="card" style="background:linear-gradient(135deg,var(--bluebg),var(--greenbg));border-color:var(--blueb)">
+    <div class="st" style="color:#1e40af">🧠 系統架構：Flask API + SQLite + HTML 儀表板</div>
+    <div style="font-size:12px;color:#374151;line-height:1.8">
+      本系統採用<strong>前後端分離</strong>架構：<br>
+      🗄️ <strong>後端</strong>：Python Flask API（port 5050）+ SQLite 資料庫（持久化儲存學習進度）<br>
+      🖥️ <strong>前端</strong>：單一 HTML 儀表板，透過 Fetch API 即時讀取後端資料<br>
+      🧮 <strong>演算法</strong>：SM-2 間隔重複法，依你的記憶程度自動調整複習時機<br><br>
+      目標：<strong>A1→A2→B1→B2→C1</strong>，3個月掌握 TOEIC 核心詞彙，衝刺 900分！
+    </div>
+  </div>
+</div>
+
+<!-- ══ FLASHCARD ══ -->
+<div class="sec" id="sec-flash">
+  <div class="fc-top">
+    <div>
+      <span id="fc-idx">—</span>/<span id="fc-tot">—</span>
+      &nbsp;
+      <span style="color:var(--green);font-weight:700" id="fc-ok">✓ 0</span>
+      <span style="color:var(--red);font-weight:700;margin-left:5px" id="fc-bad">✗ 0</span>
+    </div>
+    <div class="dots" id="fc-dots"></div>
+  </div>
+  <div class="pb"><div class="pbf" id="fc-pb" style="width:0%"></div></div>
+
+  <div class="fc" onclick="flip()" id="fc-card">
+    <div id="fc-front">
+      <div class="fc-en" id="fc-en">載入中...</div>
+      <div class="fc-ph" id="fc-ph"></div>
+      <div style="display:flex;gap:5px;justify-content:center;flex-wrap:wrap" id="fc-badges"></div>
+    </div>
+    <div id="fc-back" style="display:none">
+      <div class="fc-zh" id="fc-zh">—</div>
+      <div class="fc-ex" id="fc-ex" style="display:none">
+        <div class="fc-ex-en" id="fc-ex-en">—</div>
+        <div class="fc-ex-zh" id="fc-ex-zh">—</div>
+      </div>
+      <div class="fc-pron" id="fc-pron" style="display:none"></div>
+    </div>
+    <div class="fc-hint" id="fc-hint">點擊翻面查看答案</div>
+  </div>
+
+  <div class="rr" id="rr" style="display:none">
+    <button class="rb r1" onclick="rate(1)">✗ 忘了</button>
+    <button class="rb r2" onclick="rate(2)">△ 模糊</button>
+    <button class="rb r3" onclick="rate(3)">✓ 記得</button>
+    <button class="rb r4" onclick="rate(4)">★ 很熟</button>
+  </div>
+  <div class="br" id="fr">
+    <button class="btn btn-p" onclick="flip()">翻面</button>
+    <button class="btn" onclick="nextCard()">跳過 →</button>
+    <button class="btn btn-sm" onclick="loadFC()">↺ 重新載入</button>
+  </div>
+
+  <div style="font-size:11px;color:var(--text3);margin-bottom:5px">篩選主題：</div>
+  <div class="ft" id="fc-cats">
+    <button class="ftag on" onclick="fcFilter('cat','all',this)">全部</button>
+    <button class="ftag" onclick="fcFilter('cat','business',this)">商務</button>
+    <button class="ftag" onclick="fcFilter('cat','hr',this)">HR</button>
+    <button class="ftag" onclick="fcFilter('cat','finance',this)">財務</button>
+    <button class="ftag" onclick="fcFilter('cat','marketing',this)">行銷</button>
+    <button class="ftag" onclick="fcFilter('cat','travel',this)">旅遊</button>
+    <button class="ftag" onclick="fcFilter('cat','health',this)">健康</button>
+    <button class="ftag" onclick="fcFilter('cat','tech',this)">科技</button>
+    <button class="ftag" onclick="fcFilter('cat','daily',this)">日常</button>
+  </div>
+  <div style="font-size:11px;color:var(--text3);margin-bottom:5px">篩選程度：</div>
+  <div class="ft" id="fc-cefrs">
+    <button class="ftag on" onclick="fcFilter('cefr','all',this)">全部</button>
+    <button class="ftag" onclick="fcFilter('cefr','a1',this)">A1</button>
+    <button class="ftag" onclick="fcFilter('cefr','a2',this)">A2</button>
+    <button class="ftag" onclick="fcFilter('cefr','b1',this)">B1</button>
+    <button class="ftag" onclick="fcFilter('cefr','b2',this)">B2</button>
+    <button class="ftag" onclick="fcFilter('cefr','c1',this)">C1</button>
+  </div>
+  <div style="font-size:11px;color:var(--text3);margin-bottom:5px">模式：</div>
+  <div class="ft" id="fc-modes">
+    <button class="ftag on" onclick="fcFilter('mode','smart',this)">智慧排序</button>
+    <button class="ftag" onclick="fcFilter('mode','new',this)">只看新單字</button>
+    <button class="ftag" onclick="fcFilter('mode','due',this)">待複習</button>
+  </div>
+</div>
+
+<!-- ══ CONTEXT ══ -->
+<div class="sec" id="sec-ctx">
+  <div class="st">💬 情境填空練習</div>
+  <div class="sb">從真實商務英文句子中找出正確單字，學會「活用」而非死記。</div>
+
+  <div style="display:flex;justify-content:space-between;margin-bottom:.75rem;flex-wrap:wrap;gap:6px">
+    <span style="font-size:12px;font-weight:700;color:var(--text2)" id="ctx-topic">—</span>
+    <span style="font-size:11px;color:var(--text3)">題 <span id="ctx-n">1</span> &nbsp;✓<span id="ctx-c">0</span> ✗<span id="ctx-w">0</span></span>
+  </div>
+
+  <div class="card" style="padding:0">
+    <div style="padding:.9rem 1.1rem;border-bottom:1px solid var(--bd)">
+      <div class="sb-box" id="ctx-sent">—</div>
+      <div class="sb-tr" id="ctx-tr">—</div>
+    </div>
+    <div style="padding:.9rem 1.1rem">
+      <div class="og" id="ctx-opts"></div>
+      <div class="fb" id="ctx-fb" style="display:none"></div>
+    </div>
+  </div>
+  <div class="br">
+    <button class="btn btn-p" onclick="nextCtx()">下一題 →</button>
+    <button class="btn btn-sm" onclick="loadCtx()">↺ 重新載入</button>
+  </div>
+  <div class="ft" id="ctx-cats">
+    <button class="ftag on" onclick="ctxFilter('all',this)">全部</button>
+    <button class="ftag" onclick="ctxFilter('business',this)">商務</button>
+    <button class="ftag" onclick="ctxFilter('hr',this)">HR</button>
+    <button class="ftag" onclick="ctxFilter('finance',this)">財務</button>
+    <button class="ftag" onclick="ctxFilter('marketing',this)">行銷</button>
+    <button class="ftag" onclick="ctxFilter('travel',this)">旅遊</button>
+    <button class="ftag" onclick="ctxFilter('health',this)">健康</button>
+    <button class="ftag" onclick="ctxFilter('daily',this)">日常</button>
+  </div>
+</div>
+
+<!-- ══ QUIZ ══ -->
+<div class="sec" id="sec-quiz">
+  <div class="st">📝 TOEIC 模擬測驗</div>
+  <div class="sb">每次20題，從資料庫隨機出題，測試單字掌握程度。</div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;flex-wrap:wrap;gap:7px">
+    <div style="font-size:12px;color:var(--text2)">題 <span id="q-n">1</span>/20 &nbsp;✓<span id="q-c">0</span> ✗<span id="q-w">0</span></div>
+    <div style="display:flex;gap:6px;align-items:center">
+      <select id="q-type" style="font-size:11px">
+        <option value="en2zh">看英文選中文</option>
+        <option value="zh2en">看中文選英文</option>
+      </select>
+      <select id="q-cat" style="font-size:11px">
+        <option value="all">全部主題</option>
+        <option value="business">商務</option>
+        <option value="hr">HR</option>
+        <option value="finance">財務</option>
+        <option value="marketing">行銷</option>
+        <option value="travel">旅遊</option>
+        <option value="health">健康</option>
+        <option value="tech">科技</option>
+        <option value="daily">日常</option>
+      </select>
+      <button class="btn btn-sm" onclick="startQuiz()">重新出題</button>
+    </div>
+  </div>
+  <div class="pb"><div class="pbf" id="q-pb" style="width:0%"></div></div>
+
+  <div class="card" style="margin-top:.5rem" id="q-card">
+    <div style="padding:.9rem;background:var(--bg3);border-radius:var(--rs);font-size:15px;font-weight:600;margin-bottom:.9rem;line-height:1.7" id="q-q">載入中...</div>
+    <div class="og" id="q-opts"></div>
+    <div class="fb" id="q-fb" style="display:none"></div>
+  </div>
+
+  <div id="q-result" style="display:none">
+    <div class="card" style="text-align:center;padding:2rem">
+      <div style="font-size:44px;font-weight:800" id="q-score">—</div>
+      <div style="font-size:14px;color:var(--text2);margin:8px 0">分 / 20題</div>
+      <div style="font-size:15px;font-weight:700;margin-bottom:1rem" id="q-msg">—</div>
+      <button class="btn btn-p" onclick="startQuiz()">再測一次</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ GRAMMAR ══ -->
+<div class="sec" id="sec-gram">
+  <div class="st">📖 TOEIC 文法核心速查</div>
+  <div class="sb">TOEIC 必考文法重點，含商務英文道地例句。</div>
+  <div class="ft">
+    <button class="ftag on" onclick="gFilter('all',this)">全部</button>
+    <button class="ftag" onclick="gFilter('tense',this)">時態</button>
+    <button class="ftag" onclick="gFilter('modal',this)">助動詞</button>
+    <button class="ftag" onclick="gFilter('passive',this)">被動語態</button>
+    <button class="ftag" onclick="gFilter('phrase',this)">商務句型</button>
+    <button class="ftag" onclick="gFilter('connector',this)">連接詞</button>
+  </div>
+  <div id="gram-list"></div>
+</div>
+
+<!-- ══ WORD LIST ══ -->
+<div class="sec" id="sec-wl">
+  <div class="st">📋 單字庫 <span id="wl-total" style="color:var(--text3);font-size:11px;font-weight:400"></span></div>
+  <div class="sr">
+    <input type="text" id="wl-q" placeholder="搜尋英文或中文..." oninput="wlSearch()" style="flex:1;min-width:100px">
+    <select id="wl-cat" onchange="wlSearch()">
+      <option value="all">全部主題</option>
+      <option value="business">商務職場</option>
+      <option value="hr">人事HR</option>
+      <option value="finance">財務金融</option>
+      <option value="marketing">行銷業務</option>
+      <option value="travel">旅遊交通</option>
+      <option value="health">健康醫療</option>
+      <option value="tech">科技資訊</option>
+      <option value="daily">日常生活</option>
+    </select>
+    <select id="wl-cefr" onchange="wlSearch()">
+      <option value="all">全部程度</option>
+      <option value="a1">A1</option>
+      <option value="a2">A2</option>
+      <option value="b1">B1</option>
+      <option value="b2">B2</option>
+      <option value="c1">C1</option>
+    </select>
+    <select id="wl-st" onchange="wlSearch()">
+      <option value="all">全部狀態</option>
+      <option value="learned">已學</option>
+      <option value="unlearned">未學</option>
+      <option value="due">待複習</option>
+      <option value="mastered">已熟悉</option>
+    </select>
+  </div>
+  <div style="display:flex;gap:10px;font-size:10px;color:var(--text3);margin-bottom:.6rem">
+    <span><span class="ld l1"></span> 熟悉</span>
+    <span><span class="ld l2"></span> 學習中</span>
+    <span><span class="ld l3"></span> 需複習</span>
+    <span><span class="ld l0"></span> 未學</span>
+  </div>
+  <div class="wh"><span></span><span>英文</span><span>中文</span><span>程度/主題</span><span>狀態</span></div>
+  <div id="wl-body"><div class="loading"><span class="spin"></span>載入中...</div></div>
+  <div class="pager" id="wl-pager"></div>
+</div>
+
+<!-- ══ TOEIC 搭配詞特訓 ══ -->
+<div class="sec" id="sec-drill">
+
+  <!-- 頁頭 -->
+  <div style="background:linear-gradient(135deg,#1e3a5f,#2563eb);border-radius:12px;padding:1rem 1.2rem;margin-bottom:1rem;color:#fff">
+    <div style="font-size:15px;font-weight:800;margin-bottom:4px">⚡ 補習班名師特訓：搭配詞 ✕ 介系詞 ✕ 同義詞</div>
+    <div style="font-size:11px;opacity:.85;line-height:1.6">掌握單字的「固定搭配」是多益 750+ 的關鍵。這裡的題目模擬 Part 5/6 實際考法，包含常見錯誤分析。</div>
+  </div>
+
+  <!-- 設定 -->
+  <div class="card">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:.75rem">
+      <select id="drill-cat" style="font-size:12px;padding:5px 9px">
+        <option value="all">全部主題</option>
+        <option value="business">商務職場</option>
+        <option value="finance">財務金融</option>
+        <option value="hr">人事HR</option>
+        <option value="legal">法律合約</option>
+        <option value="daily">日常生活</option>
+        <option value="defense">國防軍售</option>
+      </select>
+      <select id="drill-mode" style="font-size:12px;padding:5px 9px">
+        <option value="mixed">混合題型</option>
+        <option value="collocation">搭配詞 Collocation</option>
+        <option value="preposition">介系詞 Preposition</option>
+        <option value="synonym">同義詞 Synonym</option>
+      </select>
+      <select id="drill-n" style="font-size:12px;padding:5px 9px">
+        <option value="8">8 題</option>
+        <option value="15" selected>15 題</option>
+        <option value="20">20 題</option>
+      </select>
+      <button class="btn btn-p" onclick="startDrill()">開始特訓</button>
+      <span id="drill-stat" style="font-size:11px;color:var(--text3);margin-left:auto"></span>
+    </div>
+
+    <!-- 進度條 -->
+    <div id="drill-progress-wrap" style="display:none">
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text2);margin-bottom:4px">
+        <span id="drill-q-label">第 1 / 15 題</span>
+        <span id="drill-score-label">正確：0</span>
+      </div>
+      <div class="pb"><div class="pbf" id="drill-pb" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <!-- 題目卡 -->
+  <div id="drill-card" style="display:none">
+    <!-- 題型標籤 + 單字 -->
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:.75rem;flex-wrap:wrap">
+        <span id="drill-type-badge" style="font-size:10px;font-weight:700;padding:2px 9px;border-radius:4px;background:#dbeafe;color:#1e40af"></span>
+        <span style="font-size:11px;color:var(--text3)">TOEIC Part 5 模擬</span>
+      </div>
+      <!-- 問題 -->
+      <div id="drill-question" style="font-size:15px;font-weight:700;margin-bottom:.5rem;line-height:1.5"></div>
+      <div id="drill-word-zh" style="font-size:13px;color:var(--text2);margin-bottom:.9rem"></div>
+      <!-- 四選一 -->
+      <div class="og" id="drill-opts"></div>
+      <!-- 解析框 -->
+      <div id="drill-feedback" style="display:none;border-radius:8px;padding:.85rem 1rem;font-size:12px;line-height:1.8;margin-top:.6rem"></div>
+      <!-- 下一題按鈕 -->
+      <div style="display:flex;gap:7px;margin-top:.75rem" id="drill-next-row" style="display:none">
+        <button class="btn btn-p" id="drill-next-btn" onclick="drillNext()" style="display:none">下一題 →</button>
+        <button class="btn" onclick="speak(drillCurrentWord, 0.85)" id="drill-speak-btn" style="display:none">🔊 聽發音</button>
+      </div>
+    </div>
+
+    <!-- 名師解析卡（答題後顯示）-->
+    <div id="drill-analysis" style="display:none" class="card">
+      <div class="st">📚 名師解析</div>
+      <div id="drill-grammar" style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:6px;padding:.7rem .9rem;font-size:12px;line-height:1.8;margin-bottom:.6rem"></div>
+      <div id="drill-toeic-tip" style="display:none;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:6px;padding:.7rem .9rem;font-size:12px;line-height:1.8;margin-bottom:.6rem"></div>
+      <div id="drill-mistake" style="display:none;background:#fef2f2;border:1px solid #fecaca;border-radius:6px;padding:.7rem .9rem;font-size:12px;line-height:1.8;margin-bottom:.6rem"></div>
+      <div id="drill-family-row" style="display:none">
+        <div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:.4rem">📖 同根詞家族</div>
+        <div id="drill-family" style="font-size:12px;line-height:2;color:#6d28d9;background:#f5f3ff;border-radius:6px;padding:.6rem .9rem"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 成績結算 -->
+  <div id="drill-result" style="display:none" class="card">
+    <div style="text-align:center;padding:1.5rem 0">
+      <div style="font-size:48px;margin-bottom:.5rem" id="drill-emoji">🎉</div>
+      <div style="font-size:24px;font-weight:800;margin-bottom:.4rem" id="drill-final-score"></div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:1.2rem" id="drill-final-msg"></div>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-p" onclick="startDrill()">再練一次</button>
+        <button class="btn" onclick="go('flash')">閃卡複習錯題</button>
+        <button class="btn" onclick="go('teacher')">問 AI 老師</button>
+      </div>
+    </div>
+    <!-- 錯題清單 -->
+    <div id="drill-wrong-list" style="margin-top:1rem;border-top:1px solid var(--bd);padding-top:.75rem"></div>
+  </div>
+
+  <!-- 空白提示 -->
+  <div id="drill-empty" class="card" style="text-align:center;color:var(--text3);font-size:12px;padding:2rem">
+    點「開始特訓」，進入補習班名師等級的 TOEIC 訓練！
+  </div>
+
+</div><!-- /sec-drill -->
+
+
+<div class="sec" id="sec-teacher">
+
+  <!-- 老師頭像 + 歡迎 -->
+  <div style="display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#667eea22,#764ba211);border:1px solid #c4b5fd;border-radius:12px;padding:1rem;margin-bottom:1rem">
+    <div style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#667eea,#764ba2);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0">🎓</div>
+    <div style="flex:1">
+      <div style="font-weight:800;font-size:14px;color:#4c1d95">Claire 老師</div>
+      <div style="font-size:11px;color:#6d28d9;line-height:1.5">你的 AI 英文老師，隨時幫你發音示範、批改造句、解釋文法。<br>練習 TOEIC 和 AIT 軍售考試，就像有外籍老師在身邊！</div>
+      <!-- API Key 設定 -->
+      <div style="margin-top:6px;display:flex;align-items:center;gap:6px">
+        <span id="key-status" style="font-size:10px;padding:2px 7px;border-radius:4px;font-weight:700;background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0">✓ API Key 已設定</span>
+        <button onclick="changeApiKey()" style="font-size:10px;padding:2px 7px;border:1px solid #c4b5fd;border-radius:4px;background:#f5f3ff;color:#6d28d9;cursor:pointer">更換 Key</button>
+      </div>
+    </div>
+    <div style="text-align:center;flex-shrink:0">
+      <div id="teacher-streak" style="font-size:22px;font-weight:800;color:#7c3aed">0</div>
+      <div style="font-size:10px;color:#8b5cf6">連續天數🔥</div>
+    </div>
+  </div>
+
+  <!-- 今日學習的單字（閃卡帶過來）-->
+  <div class="card" id="tc-word-card" style="display:none">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem">
+      <span class="st" style="margin:0">🔤 目前練習單字</span>
+      <button class="btn btn-sm" onclick="clearTeacherWord()">換一個</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <span id="tc-word-en" style="font-size:24px;font-weight:800"></span>
+      <span id="tc-word-badges"></span>
+      <button class="btn btn-sm" id="tc-speak-btn" onclick="speakWord()" style="background:#fffbeb;border-color:#fde68a;color:#92400e">
+        🔊 聽發音
+      </button>
+    </div>
+    <div id="tc-word-zh" style="font-size:14px;color:var(--text2);margin-top:4px"></div>
+    <div id="tc-word-ex" style="background:var(--bg3);border-radius:6px;padding:8px 10px;font-size:12px;margin-top:8px;line-height:1.6;display:none">
+      <div id="tc-ex-en" style="font-weight:600"></div>
+      <div id="tc-ex-zh" style="color:var(--text2);font-size:11px"></div>
+    </div>
+  </div>
+
+  <!-- 三大功能面板 -->
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1rem">
+    <button class="tc-mode-btn" id="tb-pron" onclick="setTeacherMode('pron')" style="padding:10px 8px;border:2px solid #c4b5fd;border-radius:10px;background:#f5f3ff;cursor:pointer;text-align:center;transition:all .2s">
+      <div style="font-size:20px">🔊</div>
+      <div style="font-size:11px;font-weight:700;color:#6d28d9;margin-top:4px">發音練習</div>
+      <div style="font-size:10px;color:#8b5cf6">聽示範 ＋ 技巧</div>
+    </button>
+    <button class="tc-mode-btn" id="tb-write" onclick="setTeacherMode('write')" style="padding:10px 8px;border:2px solid #bbf7d0;border-radius:10px;background:#f0fdf4;cursor:pointer;text-align:center;transition:all .2s">
+      <div style="font-size:20px">✍️</div>
+      <div style="font-size:11px;font-weight:700;color:#15803d;margin-top:4px">造句批改</div>
+      <div style="font-size:10px;color:#16a34a">寫句子讓老師改</div>
+    </button>
+    <button class="tc-mode-btn" id="tb-chat" onclick="setTeacherMode('chat')" style="padding:10px 8px;border:2px solid #bfdbfe;border-radius:10px;background:#eff6ff;cursor:pointer;text-align:center;transition:all .2s">
+      <div style="font-size:20px">💬</div>
+      <div style="font-size:11px;font-weight:700;color:#1d4ed8;margin-top:4px">問老師</div>
+      <div style="font-size:10px;color:#2563eb">任何英文問題</div>
+    </button>
+  </div>
+
+  <!-- ── 發音練習面板 ── -->
+  <div id="panel-pron" class="card" style="display:none">
+    <div class="st">🔊 發音練習</div>
+
+    <!-- 要發音的單字輸入 -->
+    <div style="display:flex;gap:8px;margin-bottom:.75rem;flex-wrap:wrap">
+      <input type="text" id="pron-input" placeholder="輸入英文單字或句子..." style="flex:1;min-width:140px" oninput="pronInputChange()">
+      <button class="btn" onclick="speakCustom()" id="pron-speak-btn" style="background:#fffbeb;border-color:#fde68a;color:#92400e">🔊 朗讀</button>
+      <button class="btn btn-p" onclick="askPronunciation()">📖 發音說明</button>
+    </div>
+
+    <!-- 瀏覽器 TTS 語速控制 -->
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:.75rem;font-size:12px;color:var(--text2)">
+      <span>速度</span>
+      <input type="range" id="pron-rate" min="0.5" max="1.5" step="0.1" value="0.9" style="flex:1;max-width:140px">
+      <span id="pron-rate-label">0.9x</span>
+      <span style="color:var(--text3);font-size:11px">選音調：</span>
+      <select id="pron-voice" style="font-size:11px;padding:4px 6px">
+        <option value="0">系統預設</option>
+      </select>
+    </div>
+
+    <!-- AI 解說框 -->
+    <div id="pron-result" style="display:none">
+      <div style="background:#f5f3ff;border:1px solid #ddd6fe;border-radius:8px;padding:.9rem;line-height:1.8;font-size:13px" id="pron-explain"></div>
+    </div>
+
+    <!-- 快速發音卡片 -->
+    <div style="margin-top:.75rem">
+      <div style="font-size:11px;color:var(--text3);margin-bottom:.4rem">🎯 TOEIC 常考發音陷阱</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap" id="pron-quick">
+        <button class="btn btn-sm" onclick="quickPron('schedule')">schedule</button>
+        <button class="btn btn-sm" onclick="quickPron('receipt')">receipt</button>
+        <button class="btn btn-sm" onclick="quickPron('colonel')">colonel</button>
+        <button class="btn btn-sm" onclick="quickPron('debris')">debris</button>
+        <button class="btn btn-sm" onclick="quickPron('liaison')">liaison</button>
+        <button class="btn btn-sm" onclick="quickPron('procurement')">procurement</button>
+        <button class="btn btn-sm" onclick="quickPron('logistics')">logistics</button>
+        <button class="btn btn-sm" onclick="quickPron('asymmetric')">asymmetric</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 造句批改面板 ── -->
+  <div id="panel-write" class="card" style="display:none">
+    <div class="st">✍️ 造句批改</div>
+    <div style="font-size:11px;color:var(--text2);margin-bottom:.7rem;line-height:1.6">
+      用下方的單字或自由造句，老師會幫你指出錯誤、給出更自然的說法，並解釋原因。
+    </div>
+
+    <!-- 當前練習單字提示 -->
+    <div id="write-target-hint" style="display:none;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:6px 10px;font-size:11px;color:#92400e;margin-bottom:.6rem">
+      💡 挑戰：請用「<strong id="write-target-word"></strong>」造句
+    </div>
+
+    <textarea id="write-input" placeholder="在這裡寫下你的英文句子...&#10;例如：The procurement process was delayed due to ITAR compliance issues." 
+      style="width:100%;border:1.5px solid var(--bd);border-radius:8px;padding:.75rem;font-size:13px;min-height:90px;resize:vertical;line-height:1.6;background:var(--bg2);color:var(--text);font-family:inherit;outline:none"
+      oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"
+      onfocus="this.style.borderColor='var(--blue)'"
+      onblur="this.style.borderColor='var(--bd)'"></textarea>
+
+    <!-- 批改選項 -->
+    <div style="display:flex;align-items:center;gap:8px;margin:.6rem 0;flex-wrap:wrap">
+      <span style="font-size:11px;color:var(--text2)">批改重點：</span>
+      <label style="font-size:11px;display:flex;align-items:center;gap:3px;cursor:pointer"><input type="checkbox" id="ck-grammar" checked> 文法</label>
+      <label style="font-size:11px;display:flex;align-items:center;gap:3px;cursor:pointer"><input type="checkbox" id="ck-natural" checked> 自然度</label>
+      <label style="font-size:11px;display:flex;align-items:center;gap:3px;cursor:pointer"><input type="checkbox" id="ck-vocab" checked> 用字</label>
+      <label style="font-size:11px;display:flex;align-items:center;gap:3px;cursor:pointer"><input type="checkbox" id="ck-toeic"> TOEIC 考試用語</label>
+    </div>
+
+    <div style="display:flex;gap:7px;flex-wrap:wrap">
+      <button class="btn btn-p" onclick="submitSentence()" id="write-submit-btn">🎓 老師批改</button>
+      <button class="btn" onclick="getWriteHint()">💡 給我提示</button>
+      <button class="btn" onclick="newWriteChallenge()">🔀 換個挑戰</button>
+    </div>
+
+    <!-- 批改結果 -->
+    <div id="write-result" style="display:none;margin-top:.9rem">
+      <div id="write-result-box" style="border-radius:10px;padding:1rem;line-height:1.9;font-size:13px"></div>
+      <div style="display:flex;gap:7px;margin-top:.7rem;flex-wrap:wrap">
+        <button class="btn btn-sm" onclick="speakResult()" id="write-speak-btn">🔊 朗讀修正版</button>
+        <button class="btn btn-sm" onclick="copyResult()">📋 複製</button>
+        <button class="btn btn-sm btn-p" onclick="nextWriteChallenge()">下一題 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 問老師面板 ── -->
+  <div id="panel-chat" class="card" style="display:none">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.7rem">
+      <div class="st" style="margin:0">💬 問老師</div>
+      <button class="btn btn-sm" onclick="clearChat()">🗑️ 清空對話</button>
+    </div>
+
+    <!-- 對話紀錄 -->
+    <div id="chat-log" style="min-height:180px;max-height:360px;overflow-y:auto;border:1px solid var(--bd);border-radius:8px;padding:.75rem;margin-bottom:.7rem;background:var(--bg3);display:flex;flex-direction:column;gap:10px">
+      <div style="text-align:center;font-size:11px;color:var(--text3)">向老師提問英文、TOEIC、或軍售考試相關的任何問題</div>
+    </div>
+
+    <!-- 快速問題 -->
+    <div style="margin-bottom:.6rem">
+      <div style="font-size:10px;color:var(--text3);margin-bottom:.4rem">快速提問</div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap">
+        <button class="btn btn-sm" onclick="quickChat('這個單字怎麼用在 TOEIC 考試？')">TOEIC 考試用法</button>
+        <button class="btn btn-sm" onclick="quickChat('請幫我解釋 FMS 和 LOA 的差別')">FMS vs LOA</button>
+        <button class="btn btn-sm" onclick="quickChat('TOEIC Part 5 常考的動詞時態有哪些？')">Part 5 文法</button>
+        <button class="btn btn-sm" onclick="quickChat('如何在正式場合用英文表達同意？')">正式同意說法</button>
+        <button class="btn btn-sm" onclick="quickChat('這個字的同義詞有哪些？')">同義詞</button>
+      </div>
+    </div>
+
+    <!-- 輸入區 -->
+    <div style="display:flex;gap:7px">
+      <textarea id="chat-input" placeholder="問老師任何英文問題... (Shift+Enter 換行，Enter 送出)"
+        style="flex:1;border:1.5px solid var(--bd);border-radius:8px;padding:.6rem .75rem;font-size:13px;min-height:44px;max-height:120px;resize:none;background:var(--bg2);color:var(--text);font-family:inherit;outline:none;line-height:1.5"
+        onfocus="this.style.borderColor='var(--blue)'"
+        onblur="this.style.borderColor='var(--bd)'"
+        onkeydown="chatKeyDown(event)"></textarea>
+      <button class="btn btn-p" onclick="sendChat()" id="chat-send-btn" style="align-self:flex-end;white-space:nowrap">送出</button>
+    </div>
+  </div>
+
+  <!-- 學習歷史 -->
+  <div class="card">
+    <div class="st">📈 今日練習紀錄</div>
+    <div id="teacher-history" style="font-size:12px;color:var(--text2);line-height:1.8">
+      <span style="color:var(--text3)">還沒開始練習，選一個模式開始吧！</span>
+    </div>
+  </div>
+
+</div><!-- /sec-teacher -->
+
+</div><!-- /wrap -->
+
+<script>
+const API = '';
+let stats_cache = null;
+let fcQueue=[], fcIdx=0, fcFlipped=false, fcOk=0, fcBad=0;
+let fcCat='all', fcCefr='all', fcMode='smart';
+let ctxData=[], ctxIdx=0, ctxCat='all', ctxAns=false;
+let ctxOkN=0, ctxBadN=0, ctxTotal=0;
+let quizData=[], quizIdx=0, quizOk=0, quizBad=0;
+let quizAns=false;
+let wlOffset=0, wlLimit=50, wlTotal=0;
+let totalOk=0, totalAns=0;
+let gramCat='all';
+
+// ── Helpers ──
+const CATS={business:"商務職場",hr:"人事HR",finance:"財務金融",marketing:"行銷業務",travel:"旅遊交通",health:"健康醫療",tech:"科技資訊",daily:"日常生活"};
+const CEFR_COL={a1:"#1d4ed8",a2:"#15803d",b1:"#a16207",b2:"#b91c1c",c1:"#7e22ce"};
+function cname(c){return CATS[c]||c}
+function bCefr(c){return`<span class="b b${c}">${c.toUpperCase()}</span>`}
+function bPos(p){return`<span class="b bpos">${p}</span>`}
+function bCat(c){return`<span class="b bcat">${cname(c)}</span>`}
+function $$id(id){return document.getElementById(id)}
+
+// apiFetch / apiPost / go 將在腳本末尾重新定義（支援多用戶 uid）
+// 以下為佔位，避免提前呼叫時報錯
+async function apiFetch(path){ return null; }
+async function apiPost(path,data){ return null; }
+function go(id){}
+
+
+// ── HOME ──
+const TIPS=["🎯 每天學10個新單字，3個月掌握核心詞彙。","🗣️ 大聲說出例句，記憶效果比默讀強3倍。","⏰ SM-2：今天學 → 明天 → 3天 → 1週 → 1個月。","📝 TOEIC 重點：商務/財務/HR 三大領域佔60%題目。","💬 遇到不懂的句型，用情境填空練習活用。","🔊 注意美英式發音差異，schedule / advertisement 等。","📊 用測驗功能找出自己的弱點主題，集中補強。"];
+
+async function loadHome(){
+  const data=await apiFetch('/api/stats');
+  if(!data)return;
+  stats_cache=data;
+  $$id('d-learned').textContent=data.learned;
+  $$id('d-due').textContent=data.due;
+  $$id('d-mastered').textContent=data.mastered;
+  $$id('d-total').textContent=data.total;
+  const acc=totalAns>0?Math.round(totalOk/totalAns*100)+'%':'—';
+  $$id('d-acc').textContent=acc;
+  $$id('h-learned').textContent=data.learned;
+  $$id('h-due').textContent=data.due;
+  $$id('h-total').textContent=data.total;
+  $$id('h-acc').textContent=acc;
+
+  // cat progress
+  let ch='';
+  data.cats.forEach(c=>{
+    const pct=c.total>0?Math.round(c.learned/c.total*100):0;
+    ch+=`<div style="margin-bottom:9px">
+      <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px">
+        <span style="font-weight:700">${cname(c.cat)}</span>
+        <span style="color:var(--text3)">${c.learned}/${c.total}</span>
+      </div>
+      <div class="pb"><div class="pbf${pct>=60?' pbg':''}" style="width:${pct}%"></div></div>
+    </div>`;
+  });
+  $$id('cat-prog').innerHTML=ch;
+
+  // cefr
+  let ceh='';
+  data.cefrs.forEach(c=>{
+    const pct=c.total>0?Math.round(c.learned/c.total*100):0;
+    ceh+=`<div style="margin-bottom:7px">
+      <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:2px">
+        <span style="font-weight:700;color:${CEFR_COL[c.cefr]||'#555'}">${(c.cefr||'').toUpperCase()}</span>
+        <span style="color:var(--text3)">${c.learned}/${c.total}</span>
+      </div>
+      <div class="pb"><div class="pbf" style="width:${pct}%;background:${CEFR_COL[c.cefr]||'var(--blue)'}"></div></div>
+    </div>`;
+  });
+  $$id('cefr-prog').innerHTML=ceh;
+  $$id('home-tip').textContent=TIPS[Math.floor(Date.now()/86400000)%TIPS.length];
+
+  // plan
+  const words=await apiFetch('/api/words?status=unlearned&limit=10');
+  if(words){
+    $$id('home-plan').innerHTML=words.words.map(w=>`
+      <div style="display:flex;gap:7px;align-items:center;padding:5px 0;border-bottom:1px solid var(--bd)">
+        <span class="ld l0"></span>
+        ${bCefr(w.cefr)}
+        <span style="font-weight:700;font-size:12px">${w.en}</span>
+        <span style="font-size:11px;color:var(--text2)">${w.zh}</span>
+        <span style="margin-left:auto">${bCat(w.cat)}</span>
+      </div>`).join('')||'<div style="color:var(--green);font-size:12px">🎉 今日計畫完成！</div>';
+  }
+}
+
+// ── FLASHCARD ──
+async function loadFC(){
+  fcQueue=[];fcIdx=0;fcFlipped=false;fcOk=0;fcBad=0;
+  const data=await apiFetch(`/api/flashcard?cat=${fcCat}&cefr=${fcCefr}&mode=${fcMode}&limit=30`);
+  if(!data||!data.length){$$id('fc-en').textContent='（無單字）';return;}
+  fcQueue=data;
+  showCard();
+}
+
+function showCard(){
+  if(!fcQueue.length) return;
+  const w=fcQueue[fcIdx%fcQueue.length];
+  $$id('fc-en').textContent=w.en;
+  $$id('fc-ph').textContent=w.pos||'';
+  $$id('fc-zh').textContent=w.zh||'—';
+  // example
+  if(w.example_en){
+    $$id('fc-ex-en').textContent=w.example_en;
+    $$id('fc-ex-zh').textContent=w.example_zh||'';
+    $$id('fc-ex').style.display='block';
+  }else{$$id('fc-ex').style.display='none';}
+  // pron tip
+  if(w.pron_tip){$$id('fc-pron').textContent='🔊 '+w.pron_tip;$$id('fc-pron').style.display='block';}
+  else $$id('fc-pron').style.display='none';
+  $$id('fc-back').style.display='none';
+  $$id('fc-hint').style.display='block';
+  $$id('rr').style.display='none';
+  $$id('fr').style.display='flex';
+  fcFlipped=false;
+  const pct=Math.round((fcIdx/fcQueue.length)*100);
+  $$id('fc-pb').style.width=pct+'%';
+  $$id('fc-idx').textContent=(fcIdx%fcQueue.length)+1;
+  $$id('fc-tot').textContent=fcQueue.length;
+  $$id('fc-ok').textContent='✓ '+fcOk;
+  $$id('fc-bad').textContent='✗ '+fcBad;
+  $$id('fc-badges').innerHTML=bCefr(w.cefr)+' '+bPos(w.pos||'')+' '+bCat(w.cat);
+  const reps=w.reps||0;
+  $$id('fc-dots').innerHTML=[...Array(5)].map((_,i)=>`<div class="dot${i<reps?' on':''}"></div>`).join('');
+}
+
+function flip(){
+  if(fcFlipped)return;fcFlipped=true;
+  $$id('fc-back').style.display='block';
+  $$id('fc-hint').style.display='none';
+  $$id('rr').style.display='flex';
+  $$id('fr').style.display='none';
+}
+
+async function rate(r){
+  const w=fcQueue[fcIdx%fcQueue.length];
+  totalAns++;if(r>=3){totalOk++;fcOk++;}else fcBad++;
+  await apiPost(`/api/progress/${w.id}`,{rating:r});
+  fcIdx++;if(fcIdx>=fcQueue.length)fcIdx=0;
+  fcFlipped=false;showCard();
+  $$id('h-acc').textContent=totalAns>0?Math.round(totalOk/totalAns*100)+'%':'—';
+}
+
+function nextCard(){fcIdx++;if(fcIdx>=fcQueue.length)fcIdx=0;fcFlipped=false;showCard();}
+
+function fcFilter(type,val,btn){
+  if(type==='cat'){fcCat=val;$$id('fc-cats').querySelectorAll('.ftag').forEach(t=>t.classList.remove('on'));}
+  if(type==='cefr'){fcCefr=val;$$id('fc-cefrs').querySelectorAll('.ftag').forEach(t=>t.classList.remove('on'));}
+  if(type==='mode'){fcMode=val;$$id('fc-modes').querySelectorAll('.ftag').forEach(t=>t.classList.remove('on'));}
+  btn.classList.add('on');loadFC();
+}
+
+// ── CONTEXT ──
+async function loadCtx(){
+  ctxData=[];ctxIdx=0;ctxAns=false;
+  const data=await apiFetch(`/api/context?cat=${ctxCat}`);
+  if(!data||!data.length){
+    $$id('ctx-sent').textContent='（暫無題目）';return;
+  }
+  ctxData=data;showCtx();
+}
+
+function showCtx(){
+  if(!ctxData.length)return;
+  const q=ctxData[ctxIdx%ctxData.length];
+  $$id('ctx-topic').textContent='主題：'+cname(q.cat)+' / '+bCefr(q.cefr||'b1');
+  const sent=(q.sentence||q.example_en||'').replace(q.en,'_____');
+  $$id('ctx-sent').innerHTML=sent.replace('_____','<span class="blank">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>');
+  $$id('ctx-tr').textContent=q.translation||q.example_zh||'';
+  $$id('ctx-fb').style.display='none';
+  ctxAns=false;
+  $$id('ctx-n').textContent=ctxIdx+1;
+  const opts=(q.options||[q.en]).sort(()=>Math.random()-.5);
+  $$id('ctx-opts').innerHTML=opts.map(o=>`<button class="opt" onclick="checkCtx('${o.replace(/'/g,"\\'")}','${(q.en||'').replace(/'/g,"\\'")}')">${o}</button>`).join('');
+}
+
+function checkCtx(ans,correct){
+  if(ctxAns)return;ctxAns=true;
+  const ok=ans===correct;
+  totalAns++;if(ok)totalOk++;
+  if(ok)ctxOkN++;else ctxBadN++;
+  const fb=$$id('ctx-fb');
+  fb.style.display='block';fb.className='fb '+(ok?'fbok':'fbno');
+  fb.innerHTML=ok?`✓ 正確！答案是 <strong>${correct}</strong>`:`✗ 正確答案是 <strong>${correct}</strong>，不是「${ans}」`;
+  document.querySelectorAll('.opt').forEach(b=>{
+    if(b.textContent===correct)b.classList.add('oc');
+    else if(b.textContent===ans&&!ok)b.classList.add('ow');
+  });
+  $$id('ctx-c').textContent=ctxOkN;
+  $$id('ctx-w').textContent=ctxBadN;
+}
+
+function nextCtx(){ctxIdx++;if(ctxIdx>=ctxData.length)ctxIdx=0;showCtx();}
+function ctxFilter(cat,btn){ctxCat=cat;$$id('ctx-cats').querySelectorAll('.ftag').forEach(t=>t.classList.remove('on'));btn.classList.add('on');loadCtx();}
+
+// ── QUIZ ──
+async function startQuiz(){
+  quizIdx=0;quizOk=0;quizBad=0;quizAns=false;
+  $$id('q-result').style.display='none';$$id('q-card').style.display='block';
+  $$id('q-fb').style.display='none';
+  const cat=$$id('q-cat').value;
+  const data=await apiFetch(`/api/quiz?cat=${cat}&n=20`);
+  if(!data||!data.length){$$id('q-q').textContent='（無題目）';return;}
+  quizData=data;showQuiz();
+}
+
+function showQuiz(){
+  if(quizIdx>=quizData.length){
+    $$id('q-card').style.display='none';
+    $$id('q-result').style.display='block';
+    const sc=quizOk;
+    $$id('q-score').textContent=sc;
+    const msg=sc>=18?'🏆 完美！TOEIC 高手！':sc>=14?'🎉 優秀！繼續加油！':sc>=10?'👍 不錯，持續練習！':'💪 繼續努力，你可以的！';
+    $$id('q-msg').textContent=msg;
+    return;
+  }
+  const q=quizData[quizIdx];
+  const type=$$id('q-type').value;
+  $$id('q-n').textContent=quizIdx+1;
+  $$id('q-c').textContent=quizOk;
+  $$id('q-w').textContent=quizBad;
+  $$id('q-pb').style.width=Math.round(quizIdx/quizData.length*100)+'%';
+  $$id('q-fb').style.display='none';quizAns=false;
+
+  if(type==='en2zh'){
+    $$id('q-q').innerHTML=`「<strong>${q.en}</strong>」是什麼意思？<br><small style="color:var(--text3)">${bPos(q.pos||'')} ${bCat(q.cat)}</small>`;
+    const opts=q.opts_zh||[];
+    const correct=q.zh;
+    $$id('q-opts').innerHTML=opts.map(o=>`<button class="opt" onclick="checkQuiz('${o.replace(/'/g,"\\'")}','${correct.replace(/'/g,"\\'")}')">${o}</button>`).join('');
+  }else{
+    $$id('q-q').innerHTML=`「<strong>${q.zh}</strong>」的英文？<br><small style="color:var(--text3)">${bPos(q.pos||'')} ${bCat(q.cat)}</small>`;
+    const opts=q.opts_en||[];
+    const correct=q.en;
+    $$id('q-opts').innerHTML=opts.map(o=>`<button class="opt" onclick="checkQuiz('${o.replace(/'/g,"\\'")}','${correct.replace(/'/g,"\\'")}')">${o}</button>`).join('');
+  }
+}
+
+function checkQuiz(ans,correct){
+  if(quizAns)return;quizAns=true;
+  const ok=ans===correct;
+  totalAns++;if(ok){totalOk++;quizOk++;}else quizBad++;
+  const fb=$$id('q-fb');
+  fb.style.display='block';fb.className='fb '+(ok?'fbok':'fbno');
+  fb.innerHTML=ok?'✓ 正確！':`✗ 正確答案：<strong>${correct}</strong>`;
+  document.querySelectorAll('#q-opts .opt').forEach(b=>{
+    if(b.textContent===correct)b.classList.add('oc');
+    else if(b.textContent===ans&&!ok)b.classList.add('ow');
+  });
+  $$id('h-acc').textContent=totalAns>0?Math.round(totalOk/totalAns*100)+'%':'—';
+  setTimeout(()=>{quizIdx++;showQuiz();},1300);
+}
+
+// ── GRAMMAR ──
+const GRAM=[
+  {cat:'tense',t:"現在完成式：have/has + 過去分詞",rule:"表達從過去延續到現在的經驗或結果，TOEIC閱讀最常見時態之一。",ex:[{en:"The committee has approved the budget.",zh:"委員會已批准了預算。"},{en:"We have not received your payment.",zh:"我們尚未收到您的付款。"},{en:"Sales have increased by 20% this quarter.",zh:"本季銷售額增長了20%。"}]},
+  {cat:'tense',t:"過去式 vs 過去完成式",rule:"過去式(did)表示已完成的動作；過去完成式(had done)表示比另一過去動作更早發生。",ex:[{en:"She left before the meeting started.",zh:"她在會議開始前就離開了。"},{en:"By the time he arrived, we had already finished.",zh:"他到達時，我們已經結束了。"}]},
+  {cat:'passive',t:"被動語態：be + 過去分詞",rule:"TOEIC最高頻文法，特別在商業信件和報告中，重點是「動作」而非「執行者」。",ex:[{en:"The report was submitted on time.",zh:"報告按時提交了。"},{en:"All employees must be notified in advance.",zh:"必須提前通知所有員工。"},{en:"The merger was approved by the board.",zh:"合併已獲董事會批准。"},{en:"Orders can be placed online.",zh:"訂單可以在線上下訂。"}]},
+  {cat:'modal',t:"Should/Must/Have to：義務與建議",rule:"should(建議)、must(強制)、have to(外部義務)。TOEIC題型常考辨別三者差異。",ex:[{en:"You should confirm the meeting in writing.",zh:"你應該以書面確認會議。"},{en:"All visitors must sign in at reception.",zh:"所有訪客必須在接待處登記。"},{en:"We have to meet the deadline.",zh:"我們必須趕上截止日期。"}]},
+  {cat:'modal',t:"Would/Could：禮貌請求與假設",rule:"比 Can 更禮貌、更正式，商務英文和TOEIC書信題型必考。",ex:[{en:"Could you please send me the invoice?",zh:"您能把發票發給我嗎？"},{en:"Would it be possible to reschedule?",zh:"可以重新安排時間嗎？"},{en:"I would appreciate your prompt reply.",zh:"我將感激您的及時回覆。"}]},
+  {cat:'connector',t:"轉折：However / Nevertheless / Although / Despite",rule:"表達對比關係，在TOEIC閱讀理解中理解這些連接詞至關重要。",ex:[{en:"The project was late; however, the quality was excellent.",zh:"專案遲交了；然而，品質非常優秀。"},{en:"Although demand fell, profits remained stable.",zh:"儘管需求下降，利潤仍保持穩定。"},{en:"Despite the challenges, we met our targets.",zh:"儘管面臨挑戰，我們仍達成了目標。"}]},
+  {cat:'connector',t:"因果：Therefore / As a result / Due to / Owing to",rule:"表達原因和結果，在商業報告和分析中必備。",ex:[{en:"Costs increased; therefore, we revised pricing.",zh:"成本增加；因此，我們修訂了定價。"},{en:"As a result of the merger, 30 jobs were cut.",zh:"合併的結果，裁減了30個職位。"},{en:"Due to high demand, delivery takes 7–10 days.",zh:"由於需求旺盛，交貨需要7-10天。"}]},
+  {cat:'phrase',t:"TOEIC 商務書信開場句型",rule:"書信類型題目（電子郵件、信函）的必考開場句型，掌握可直接得分。",ex:[{en:"I am writing with regard to your recent inquiry.",zh:"我寫信是關於您最近的詢問。"},{en:"Further to our conversation yesterday...",zh:"繼昨日我們的對話..."},{en:"I am pleased to inform you that...",zh:"我很高興告訴您..."},{en:"I am afraid I must inform you that...",zh:"我很遺憾地告知您..."}]},
+  {cat:'phrase',t:"TOEIC 書信結尾句型",rule:"書信結尾的標準用語，在TOEIC Part 7 閱讀題中常出現。",ex:[{en:"Please do not hesitate to contact me.",zh:"請隨時與我聯繫。"},{en:"I look forward to hearing from you.",zh:"期待您的回覆。"},{en:"Thank you for your kind attention.",zh:"感謝您的關注。"},{en:"I would appreciate your earliest reply.",zh:"感激您儘早回覆。"}]},
+  {cat:'phrase',t:"商務會議常用表達",rule:"TOEIC Part 3/4 聽力常考會議對話，掌握這些句型幫助理解。",ex:[{en:"Let's move on to the next item on the agenda.",zh:"我們繼續進行議程上的下一項。"},{en:"Could you elaborate on that point?",zh:"您能詳細說明那個要點嗎？"},{en:"I'd like to propose an alternative.",zh:"我想提出一個替代方案。"},{en:"Let's table this for now.",zh:"我們暫時擱置這個議題。"}]},
+];
+
+let gramFiltered=GRAM;
+function renderGram(){
+  const list=gramCat==='all'?GRAM:GRAM.filter(g=>g.cat===gramCat);
+  $$id('gram-list').innerHTML=list.map((g,i)=>{
+    const exs=g.ex.map(e=>`<div class="gx"><div class="gxe">${e.en}</div><div class="gxz">${e.zh}</div></div>`).join('');
+    return`<div class="gc"><div class="gh" onclick="tg(${i})"><span>${g.t}</span><span id="ga${i}">›</span></div><div class="gb" id="gb${i}"><div class="gr">${g.rule}</div>${exs}</div></div>`;
+  }).join('');
+}
+function tg(i){const b=$$id('gb'+i),a=$$id('ga'+i);b.classList.toggle('open');a.textContent=b.classList.contains('open')?'˅':'›';}
+function gFilter(cat,btn){gramCat=cat;document.querySelectorAll('#sec-gram .ftag').forEach(t=>t.classList.remove('on'));btn.classList.add('on');renderGram();}
+
+// ── WORD LIST ──
+let wlSearchTimer=null;
+function wlSearch(){
+  clearTimeout(wlSearchTimer);
+  wlSearchTimer=setTimeout(()=>{wlOffset=0;loadWL();},300);
+}
+
+async function loadWL(){
+  const q=$$id('wl-q').value;
+  const cat=$$id('wl-cat').value;
+  const cefr=$$id('wl-cefr').value;
+  const st=$$id('wl-st').value;
+  const data=await apiFetch(`/api/words?q=${encodeURIComponent(q)}&cat=${cat}&cefr=${cefr}&status=${st}&limit=${wlLimit}&offset=${wlOffset}`);
+  if(!data)return;
+  wlTotal=data.total;
+  $$id('wl-total').textContent=`（顯示 ${data.words.length} / ${data.total} 筆）`;
+  $$id('wl-body').innerHTML=data.words.map(w=>`
+    <div class="wr">
+      <span><span class="ld l${w.level||0}"></span></span>
+      <span class="we">${w.en}</span>
+      <span class="wz">${w.zh}</span>
+      <span>${bCefr(w.cefr)+' '+bCat(w.cat)}</span>
+      <span class="ws">${(w.reps||0)>0?'已學':'未學'}</span>
+    </div>`).join('');
+  // pager
+  const pages=Math.ceil(data.total/wlLimit);
+  const cur=Math.floor(wlOffset/wlLimit)+1;
+  let ph=`<span>第 ${cur}/${pages} 頁</span>`;
+  if(wlOffset>0) ph+=`<button class="btn btn-sm" onclick="wlPage(-1)">← 上一頁</button>`;
+  if(wlOffset+wlLimit<data.total) ph+=`<button class="btn btn-sm" onclick="wlPage(1)">下一頁 →</button>`;
+  $$id('wl-pager').innerHTML=ph;
+}
+
+function wlPage(dir){wlOffset+=dir*wlLimit;if(wlOffset<0)wlOffset=0;loadWL();}
+
+
+
+// ═══════════════════════════════════════════════════════
+//  ⚡ 搭配詞特訓（TOEIC Drill）
+// ═══════════════════════════════════════════════════════
+let drillData=[], drillIdx=0, drillOk=0, drillWrong=[], drillAnswered=false;
+let drillCurrentWord='';
+
+async function startDrill(){
+  const cat=$$id('drill-cat').value;
+  const mode=$$id('drill-mode').value;
+  const n=$$id('drill-n').value;
+  $$id('drill-empty').style.display='none';
+  $$id('drill-result').style.display='none';
+  $$id('drill-card').style.display='none';
+  $$id('drill-progress-wrap').style.display='none';
+
+  const data=await apiFetch(`/api/toeic_drill?cat=${cat}&mode=${mode}&n=${n}`);
+  if(!data || !data.length){
+    $$id('drill-empty').style.display='block';
+    $$id('drill-empty').textContent='目前這個主題的搭配詞資料還在建置中，請選「全部主題」或「混合題型」。';
+    return;
+  }
+  drillData=data; drillIdx=0; drillOk=0; drillWrong=[];
+  $$id('drill-progress-wrap').style.display='block';
+  $$id('drill-card').style.display='block';
+  renderDrillQ();
+}
+
+function renderDrillQ(){
+  if(drillIdx>=drillData.length){ showDrillResult(); return; }
+  drillAnswered=false;
+  const q=drillData[drillIdx];
+  drillCurrentWord=q.en;
+
+  // 進度
+  const total=drillData.length;
+  $$id('drill-q-label').textContent=`第 ${drillIdx+1} / ${total} 題`;
+  $$id('drill-score-label').textContent=`正確：${drillOk}`;
+  $$id('drill-pb').style.width=`${(drillIdx/total)*100}%`;
+
+  // 題型標籤
+  const typeMap={collocation:'搭配詞 Collocation',preposition:'介系詞 Preposition',synonym:'同義詞 Synonym'};
+  const typeCls={collocation:'background:#dbeafe;color:#1e40af',preposition:'background:#fef9c3;color:#854d0e',synonym:'background:#dcfce7;color:#166534'};
+  const badge=$$id('drill-type-badge');
+  badge.textContent=typeMap[q.type]||q.type;
+  badge.style.cssText=`font-size:10px;font-weight:700;padding:2px 9px;border-radius:4px;${typeCls[q.type]||''}`;
+
+  $$id('drill-question').textContent=q.question;
+  $$id('drill-word-zh').textContent=q.zh;
+  $$id('drill-feedback').style.display='none';
+  $$id('drill-analysis').style.display='none';
+  $$id('drill-next-btn').style.display='none';
+  $$id('drill-speak-btn').style.display='none';
+
+  // 選項
+  const opts=$$id('drill-opts');
+  opts.innerHTML=(q.options||[]).map((opt,i)=>`
+    <button class="opt" onclick="drillAnswer(this,'${opt.replace(/'/g,"\\'")}','${q.correct.replace(/'/g,"\\'")}')">
+      ${String.fromCharCode(65+i)}. ${opt}
+    </button>`).join('');
+}
+
+function drillAnswer(btn, chosen, correct){
+  if(drillAnswered) return;
+  drillAnswered=true;
+  const q=drillData[drillIdx];
+  const isOk=(chosen===correct);
+
+  // 標記選項
+  document.querySelectorAll('#drill-opts .opt').forEach(b=>{
+    const t=b.textContent.trim().slice(3);
+    if(t===correct) b.classList.add('oc');
+    else if(b===btn && !isOk) b.classList.add('ow');
+  });
+
+  if(isOk) drillOk++;
+  else drillWrong.push({...q, chosen});
+
+  // 回饋訊息
+  const fb=$$id('drill-feedback');
+  fb.style.display='block';
+  fb.style.background=isOk?'var(--greenbg)':'var(--redbg)';
+  fb.style.border=`1px solid ${isOk?'var(--greenb)':'var(--redb)'}`;
+  fb.style.color=isOk?'#166534':'#991b1b';
+  if(q.type==='collocation'){
+    fb.innerHTML=isOk
+      ? `✅ <strong>正確！</strong> 「${q.en}」的固定搭配是：<strong>${correct}</strong>`
+      : `❌ <strong>錯了。</strong> 正確搭配是：<strong>${correct}</strong>（你選了：${chosen}）`;
+  } else if(q.type==='preposition'){
+    fb.innerHTML=isOk
+      ? `✅ <strong>正確！</strong> 介系詞用法：${q.hint||correct}`
+      : `❌ <strong>錯了。</strong> 正確介系詞：<strong>${correct}</strong>（你選了：${chosen}）<br>用法：${q.hint||''}`;
+  } else {
+    fb.innerHTML=isOk
+      ? `✅ <strong>正確！</strong> 「${q.en}」的同義詞包括：${q.correct}`
+      : `❌ <strong>錯了。</strong> 最接近的同義詞是：<strong>${correct}</strong>（你選了：${chosen}）`;
+  }
+
+  // 名師解析
+  const analysis=$$id('drill-analysis');
+  analysis.style.display='block';
+  const gn=$$id('drill-grammar');
+  if(q.grammar_note){
+    gn.innerHTML=`📘 <strong>文法重點：</strong>${q.grammar_note}`;
+    gn.style.display='block';
+  } else { gn.style.display='none'; }
+
+  const tt=$$id('drill-toeic-tip');
+  if(q.toeic_tip){
+    tt.innerHTML=`🎯 <strong>TOEIC 考試技巧：</strong>${q.toeic_tip}`;
+    tt.style.display='block';
+  } else { tt.style.display='none'; }
+
+  const cm=$$id('drill-mistake');
+  if(q.common_mistakes){
+    cm.innerHTML=`⚠️ <strong>常見錯誤：</strong>${q.common_mistakes}`;
+    cm.style.display='block';
+  } else { cm.style.display='none'; }
+
+  const frow=$$id('drill-family-row');
+  const fam=$$id('drill-family');
+  if(q.word_family){
+    frow.style.display='block';
+    fam.textContent=q.word_family;
+  } else { frow.style.display='none'; }
+
+  $$id('drill-next-btn').style.display='inline-block';
+  $$id('drill-speak-btn').style.display='inline-block';
+  $$id('drill-score-label').textContent=`正確：${drillOk}`;
+}
+
+function drillNext(){
+  drillIdx++;
+  renderDrillQ();
+}
+
+function showDrillResult(){
+  $$id('drill-card').style.display='none';
+  $$id('drill-result').style.display='block';
+  const total=drillData.length;
+  const pct=Math.round((drillOk/total)*100);
+  const emoji=pct>=90?'🏆':pct>=70?'👍':pct>=50?'📚':'💪';
+  const msg=pct>=90?'太棒了！多益滿分指日可待！':pct>=70?'不錯！再加強弱點就能突破！':pct>=50?'繼續努力，多練習搭配詞！':'沒關係，多益靠的是反覆練習！';
+  $$id('drill-emoji').textContent=emoji;
+  $$id('drill-final-score').textContent=`${drillOk}/${total} 正確（${pct}%）`;
+  $$id('drill-final-msg').textContent=msg;
+  $$id('drill-stat').textContent=`上次成績：${drillOk}/${total}`;
+
+  // 錯題清單
+  const wl=$$id('drill-wrong-list');
+  if(drillWrong.length){
+    wl.innerHTML=`<div style="font-size:12px;font-weight:700;margin-bottom:.5rem;color:var(--red)">❌ 本次錯題（共 ${drillWrong.length} 題）</div>`
+      +drillWrong.map(w=>`
+        <div style="padding:.5rem 0;border-bottom:1px solid var(--bd);font-size:12px">
+          <span style="font-weight:700">${w.en}</span>
+          <span style="color:var(--text2);margin:0 6px">${w.zh}</span>
+          <span style="color:var(--red)">你選：${w.chosen}</span>
+          <span style="color:var(--green);margin-left:6px">正解：${w.correct}</span>
+          ${w.common_mistakes?`<div style="color:var(--text3);font-size:11px;margin-top:2px">⚠️ ${w.common_mistakes}</div>`:''}
+        </div>`).join('');
+  } else {
+    wl.innerHTML='<div style="text-align:center;color:var(--green);font-size:13px;padding:.5rem">🎉 全部答對！真的是補習班名師等級！</div>';
+  }
+}
+
+// ── 閃卡強化：顯示搭配詞資訊 ──
+// （在現有 renderFC 後追加顯示欄位）
+const _origRenderFC = typeof renderFC === 'function' ? renderFC : null;
+
+async function loadWordDetail(wordId, container){
+  if(!wordId || !container) return;
+  const data = await apiFetch(`/api/words/${wordId}/detail`);
+  if(!data) return;
+  let html='';
+  if(data.collocations) html+=`<div style="margin-top:.6rem;background:#eff6ff;border-radius:6px;padding:.55rem .8rem;font-size:11px"><span style="font-weight:700;color:#1d4ed8">🔗 固定搭配：</span><span style="color:#1e3a8a">${data.collocations}</span></div>`;
+  if(data.prepositions) html+=`<div style="margin-top:.4rem;background:#fef9c3;border-radius:6px;padding:.55rem .8rem;font-size:11px"><span style="font-weight:700;color:#854d0e">📌 介系詞：</span><span style="color:#713f12">${data.prepositions}</span></div>`;
+  if(data.grammar_note) html+=`<div style="margin-top:.4rem;background:#f5f3ff;border-radius:6px;padding:.55rem .8rem;font-size:11px"><span style="font-weight:700;color:#6d28d9">📘 文法重點：</span><span style="color:#4c1d95">${data.grammar_note}</span></div>`;
+  if(data.common_mistakes) html+=`<div style="margin-top:.4rem;background:#fef2f2;border-radius:6px;padding:.55rem .8rem;font-size:11px"><span style="font-weight:700;color:#dc2626">⚠️ 常見錯誤：</span><span style="color:#991b1b">${data.common_mistakes}</span></div>`;
+  if(data.synonyms) html+=`<div style="margin-top:.4rem;background:#f0fdf4;border-radius:6px;padding:.55rem .8rem;font-size:11px"><span style="font-weight:700;color:#16a34a">≈ 同義詞：</span><span style="color:#15803d">${data.synonyms}</span></div>`;
+  if(data.word_family) html+=`<div style="margin-top:.4rem;background:#faf5ff;border-radius:6px;padding:.55rem .8rem;font-size:11px"><span style="font-weight:700;color:#7c3aed">🌳 同根詞：</span><span style="color:#5b21b6">${data.word_family}</span></div>`;
+  if(data.toeic_tip) html+=`<div style="margin-top:.4rem;background:#fff7ed;border-radius:6px;padding:.55rem .8rem;font-size:11px"><span style="font-weight:700;color:#c2410c">🎯 TOEIC技巧：</span><span style="color:#9a3412">${data.toeic_tip}</span></div>`;
+  if(html) container.innerHTML=html;
+}
+
+// ═══════════════════════════════════════════════════════
+//  🎓 AI 英文老師 功能模組
+
+const CLAUDE_API = 'https://api.anthropic.com/v1/messages';
+let teacherWord = null;
+let teacherMode = null;
+let chatHistory = [];
+let correctedText = '';
+let ttsVoices = [];
+let teacherSessionLog = [];
+let streakDays = parseInt(localStorage.getItem('toeic_streak')||'0');
+let CLAUDE_KEY = localStorage.getItem('toeic_claude_key')||'';
+
+// 更新 Key 狀態顯示
+function updateKeyStatus(){
+  const el=$$id('key-status');
+  if(!el) return;
+  if(CLAUDE_KEY){
+    el.style.background='#f0fdf4'; el.style.color='#15803d'; el.style.borderColor='#bbf7d0';
+    el.textContent='✓ API Key 已設定';
+  } else {
+    el.style.background='#fef2f2'; el.style.color='#dc2626'; el.style.borderColor='#fecaca';
+    el.textContent='✗ 尚未設定 Key';
+  }
+}
+function changeApiKey(){
+  const k=prompt('輸入 Claude API Key（sk-ant-...）\n留空白可清除現有設定：');
+  if(k===null) return;
+  CLAUDE_KEY=k.trim();
+  if(CLAUDE_KEY) localStorage.setItem('toeic_claude_key', CLAUDE_KEY);
+  else localStorage.removeItem('toeic_claude_key');
+  updateKeyStatus();
+  if(CLAUDE_KEY) alert('✅ API Key 已儲存！');
+}
+setTimeout(updateKeyStatus, 300);
+
+// 更新連續天數
+(function initStreak(){
+  const today = new Date().toDateString();
+  const last  = localStorage.getItem('toeic_last_day');
+  const yesterday = new Date(Date.now()-86400000).toDateString();
+  if(last===today){ /* 同一天不更新 */ }
+  else if(last===yesterday){ streakDays++; }
+  else{ streakDays=1; }
+  localStorage.setItem('toeic_streak', streakDays);
+  localStorage.setItem('toeic_last_day', today);
+  const el=$$id('teacher-streak');
+  if(el) el.textContent=streakDays;
+})();
+
+// ── 初始化 TTS 聲音清單 ──
+function initVoices(){
+  const voices = speechSynthesis.getVoices();
+  ttsVoices = voices.filter(v=>v.lang.startsWith('en'));
+  const sel=$$id('pron-voice');
+  if(!sel||!ttsVoices.length) return;
+  sel.innerHTML='<option value="-1">系統預設(英文)</option>';
+  ttsVoices.forEach((v,i)=>{
+    const opt=document.createElement('option');
+    opt.value=i;
+    opt.textContent=`${v.name} (${v.lang})`;
+    sel.appendChild(opt);
+  });
+}
+speechSynthesis.onvoiceschanged=initVoices;
+initVoices();
+
+// ── 語速滑桿 ──
+const rateSlider=$$id('pron-rate');
+if(rateSlider) rateSlider.oninput=function(){ $$id('pron-rate-label').textContent=parseFloat(this.value).toFixed(1)+'x'; };
+
+// ── 設定老師模式 ──
+function setTeacherMode(mode){
+  teacherMode=mode;
+  ['pron','write','chat'].forEach(m=>{
+    const panel=$$id('panel-'+m);
+    if(panel) panel.style.display = m===mode?'block':'none';
+  });
+  // 模式按鈕樣式
+  const colors={pron:'#6d28d9',write:'#15803d',chat:'#1d4ed8'};
+  const bgs={pron:'#f5f3ff',write:'#f0fdf4',chat:'#eff6ff'};
+  const borders={pron:'#6d28d9',write:'#15803d',chat:'#1d4ed8'};
+  ['pron','write','chat'].forEach(m=>{
+    const btn=$$id('tb-'+m);
+    if(!btn)return;
+    if(m===mode){
+      btn.style.borderWidth='3px';
+      btn.style.borderColor=borders[m];
+      btn.style.background=bgs[m];
+    } else {
+      btn.style.borderWidth='2px';
+      btn.style.borderColor='#e5e7eb';
+      btn.style.background='var(--bg3)';
+    }
+  });
+  // 如果是造句模式且有目標單字，設定提示
+  if(mode==='write' && teacherWord){
+    const hint=$$id('write-target-hint');
+    const tw=$$id('write-target-word');
+    if(hint && tw){ hint.style.display='block'; tw.textContent=teacherWord.en; }
+  }
+}
+
+// ── 設定當前練習單字（從閃卡帶過來或隨機）──
+function setTeacherWord(word){
+  teacherWord=word;
+  const card=$$id('tc-word-card');
+  if(!card)return;
+  card.style.display='block';
+  $$id('tc-word-en').textContent=word.en;
+  $$id('tc-word-zh').textContent=word.zh;
+  $$id('tc-word-badges').innerHTML=bCefr(word.cefr||'b1')+' '+bCat(word.cat||'');
+  const exBox=$$id('tc-word-ex');
+  const exEn=$$id('tc-ex-en');
+  const exZh=$$id('tc-ex-zh');
+  if(word.example_en && exBox && exEn && exZh){
+    exBox.style.display='block';
+    exEn.textContent=word.example_en;
+    exZh.textContent=word.example_zh||'';
+  } else if(exBox){
+    exBox.style.display='none';
+  }
+  $$id('pron-input').value=word.en;
+  const hint=$$id('write-target-hint');
+  const tw=$$id('write-target-word');
+  if(hint && tw){ hint.style.display='block'; tw.textContent=word.en; }
+}
+
+async function clearTeacherWord(){
+  teacherWord=null;
+  const card=$$id('tc-word-card');
+  if(card) card.style.display='none';
+  // 隨機抓一個單字
+  const data=await apiFetch('/api/flashcard?mode=new&limit=1');
+  if(data && data.length) setTeacherWord(data[0]);
+}
+
+// 初始化時抓一個預設單字
+(async function initTeacherWord(){
+  try{
+    const data=await apiFetch('/api/flashcard?mode=new&limit=1');
+    if(data && data.length) setTeacherWord(data[0]);
+  }catch(e){}
+})();
+
+// ── 瀏覽器 TTS 朗讀 ──
+function speak(text, rate=0.9){
+  if(!text) return;
+  speechSynthesis.cancel();
+  const utt=new SpeechSynthesisUtterance(text);
+  utt.lang='en-US';
+  utt.rate=rate;
+  const sel=$$id('pron-voice');
+  const idx=sel?parseInt(sel.value):-1;
+  if(idx>=0 && ttsVoices[idx]) utt.voice=ttsVoices[idx];
+  speechSynthesis.speak(utt);
+}
+
+function speakWord(){
+  if(!teacherWord) return;
+  const rate=parseFloat($$id('pron-rate')?.value||'0.9');
+  speak(teacherWord.en, rate);
+}
+
+function speakCustom(){
+  const txt=$$id('pron-input')?.value?.trim();
+  if(!txt) return;
+  const rate=parseFloat($$id('pron-rate')?.value||'0.9');
+  speak(txt, rate);
+}
+
+function speakResult(){
+  if(correctedText) speak(correctedText, 0.85);
+}
+
+function quickPron(word){
+  const inp=$$id('pron-input');
+  if(inp) inp.value=word;
+  speak(word, 0.8);
+  askPronunciation();
+}
+
+function pronInputChange(){
+  const txt=$$id('pron-input')?.value?.trim();
+  if(txt) speak(txt, parseFloat($$id('pron-rate')?.value||'0.9'));
+}
+
+// ── 呼叫 Claude API ──
+async function callClaude(systemPrompt, userMessage, maxTokens=800){
+  if(!CLAUDE_KEY){
+    const k=prompt('請輸入你的 Claude API Key（儲存在本地，不會上傳）：');
+    if(!k) return null;
+    CLAUDE_KEY=k.trim();
+    localStorage.setItem('toeic_claude_key', CLAUDE_KEY);
+  }
+  const btn=document.activeElement;
+  const origBtnText = btn?.classList.contains('btn') ? btn.textContent : null;
+  if(origBtnText){ btn.disabled=true; btn.innerHTML='<span class="spin"></span>老師思考中...'; }
+  try{
+    const resp=await fetch(CLAUDE_API,{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'x-api-key': CLAUDE_KEY,
+        'anthropic-version':'2023-06-01',
+        'anthropic-dangerous-direct-browser-access':'true'
+      },
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:maxTokens,
+        system: systemPrompt,
+        messages:[{role:'user',content:userMessage}]
+      })
+    });
+    if(resp.status===401){ CLAUDE_KEY=''; localStorage.removeItem('toeic_claude_key'); throw new Error('Invalid API Key'); }
+    const data=await resp.json();
+    if(data.content && data.content[0]) return data.content[0].text;
+    throw new Error('No response');
+  }catch(e){
+    console.error('Claude API error:',e);
+    return null;
+  }finally{
+    if(origBtnText){ btn.disabled=false; btn.textContent=origBtnText; }
+  }
+}
+
+// ── 發音說明 ──
+async function askPronunciation(){
+  const word=$$id('pron-input')?.value?.trim();
+  if(!word){ alert('請先輸入單字或句子'); return; }
+
+  const resultBox=$$id('pron-result');
+  const explainBox=$$id('pron-explain');
+  if(resultBox) resultBox.style.display='none';
+
+  const btn=$$id('pron-speak-btn') || document.querySelector('#panel-pron .btn-p');
+  if(btn){ btn.disabled=true; btn.innerHTML='<span class="spin"></span>分析中...'; }
+
+  const system=`你是一位專業的 TOEIC 英語發音教師，用台灣繁體中文回答。
+你的任務是幫助台灣學生正確發音英文單字或句子。
+回覆格式（使用 emoji 讓回覆更生動）：
+1. 🔤 正確發音（KK音標或自然拼音）
+2. 🎯 發音重點（強調哪些音容易搞錯）
+3. 💡 記憶技巧（用中文諧音或聯想幫助記憶）
+4. ⚠️ 常見錯誤（台灣人最容易讀錯的地方）
+5. 🔗 相似詞比較（如果適合的話）
+回覆盡量簡潔，總字數控制在 250 字以內。`;
+
+  const result=await callClaude(system, `請幫我分析這個英文的發音：「${word}」`, 600);
+
+  if(btn){ btn.disabled=false; btn.innerHTML='📖 發音說明'; }
+
+  if(result && resultBox && explainBox){
+    resultBox.style.display='block';
+    explainBox.innerHTML=result.replace(/\n/g,'<br>');
+    speak(word, 0.8);
+    addLog(`🔊 發音練習：${word}`);
+  } else if(explainBox && resultBox){
+    resultBox.style.display='block';
+    explainBox.innerHTML='<span style="color:var(--red)">⚠️ API 連線問題，請確認 Claude API 是否正確設定</span>';
+  }
+}
+
+// ── 造句批改 ──
+async function submitSentence(){
+  const sentence=$$id('write-input')?.value?.trim();
+  if(!sentence || sentence.length<3){ alert('請輸入一個英文句子'); return; }
+
+  const ckGrammar=$$id('ck-grammar')?.checked;
+  const ckNatural=$$id('ck-natural')?.checked;
+  const ckVocab=$$id('ck-vocab')?.checked;
+  const ckToeic=$$id('ck-toeic')?.checked;
+
+  const focuses=[];
+  if(ckGrammar) focuses.push('文法正確性');
+  if(ckNatural) focuses.push('表達自然度');
+  if(ckVocab) focuses.push('用字精準度');
+  if(ckToeic) focuses.push('TOEIC 正式考試用語');
+
+  const targetWord=teacherWord?.en||'';
+  const targetHint=targetWord?`學生正在練習單字「${targetWord}」，請確認是否正確使用。`:'';
+
+  const system=`你是一位嚴格但親切的 TOEIC 英語老師，用台灣繁體中文批改學生的英文句子。
+${targetHint}
+批改重點：${focuses.join('、')}
+
+回覆格式（請嚴格遵守）：
+📝 **學生原句**
+（引用學生的句子）
+
+${sentence.trim().toLowerCase()!==sentence.trim().toLowerCase()?'':''}✅ **批改後的句子**
+（給出最正確、最自然的版本，放在這裡的句子要是純英文，我會用來朗讀）
+
+🔍 **問題分析**
+（條列說明每個錯誤的原因，用中文解釋）
+
+💡 **更好的說法**
+（如果有更道地的表達，提供 1-2 個替代版本）
+
+🌟 **老師評語**
+（給予鼓勵，指出學生哪裡做得好）
+
+批改要具體、有教育意義，但語氣要鼓勵學生。`;
+
+  const userMsg=`請批改我的英文句子：「${sentence}」`;
+  const result=await callClaude(system, userMsg, 900);
+
+  const resultDiv=$$id('write-result');
+  const resultBox=$$id('write-result-box');
+  if(!result){
+    if(resultDiv && resultBox){
+      resultDiv.style.display='block';
+      resultBox.style.background='var(--redbg)';
+      resultBox.style.border='1px solid var(--redb)';
+      resultBox.innerHTML='<span style="color:var(--red)">⚠️ 無法連線 Claude API，請確認設定</span>';
+    }
+    return;
+  }
+
+  // 提取批改後的句子供 TTS 朗讀
+  const correctedMatch = result.match(/✅[^]*?批改後的句子[^]*?\n([^\n📝🔍💡🌟]+)/);
+  if(correctedMatch) correctedText=correctedMatch[1].trim();
+  else {
+    // 嘗試另一個方式：找第一個英文段落
+    const lines=result.split('\n');
+    for(const line of lines){
+      if(line.trim() && /^[A-Z]/.test(line.trim()) && line.trim().length>10){
+        correctedText=line.trim(); break;
+      }
+    }
+  }
+
+  if(resultDiv && resultBox){
+    resultDiv.style.display='block';
+    // 判斷有無錯誤
+    const hasError=result.includes('問題')&&!result.includes('沒有問題')&&!result.includes('完全正確');
+    resultBox.style.background=hasError?'var(--redbg)':'var(--greenbg)';
+    resultBox.style.border=`1px solid ${hasError?'var(--redb)':'var(--greenb)'}`;
+    resultBox.innerHTML=result.replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
+  }
+
+  addLog(`✍️ 造句批改：${sentence.substring(0,30)}${sentence.length>30?'...':''}`);
+
+  // 自動朗讀批改後的句子
+  if(correctedText) setTimeout(()=>speak(correctedText, 0.85), 500);
+}
+
+// ── 取得造句提示 ──
+async function getWriteHint(){
+  const word=teacherWord?.en||'';
+  if(!word){ alert('請先在閃卡選擇一個單字來練習'); return; }
+  const system=`你是 TOEIC 英語老師，用繁體中文給學生造句提示。`;
+  const result=await callClaude(system,
+    `學生正在練習單字「${word}」（${teacherWord?.zh||''}）。
+請給他一個造句提示：告訴他這個字的句型結構和一個填空句，讓他自己完成。
+例如：「${word} + 受詞」，例句：The company _____ the new procurement contract.
+要具體、實用，符合 TOEIC 或 AIT 軍售考試情境。`,
+    400);
+  if(result){
+    const inp=$$id('write-input');
+    if(inp){
+      inp.placeholder=result.replace(/\n/g,' ').substring(0,200);
+    }
+    alert('💡 老師提示：\n\n'+result);
+  }
+}
+
+function newWriteChallenge(){
+  clearTeacherWord();
+  const inp=$$id('write-input');
+  if(inp) inp.value='';
+  const res=$$id('write-result');
+  if(res) res.style.display='none';
+}
+
+function nextWriteChallenge(){
+  const inp=$$id('write-input');
+  if(inp) inp.value='';
+  const res=$$id('write-result');
+  if(res) res.style.display='none';
+  clearTeacherWord();
+}
+
+function copyResult(){
+  const box=$$id('write-result-box');
+  if(!box) return;
+  const text=box.innerText;
+  navigator.clipboard.writeText(text).then(()=>{ alert('已複製到剪貼簿！'); }).catch(()=>{});
+}
+
+// ── 對話問老師 ──
+async function sendChat(){
+  const inp=$$id('chat-input');
+  const msg=inp?.value?.trim();
+  if(!msg) return;
+
+  if(!CLAUDE_KEY){
+    const k=prompt('請輸入你的 Claude API Key：');
+    if(!k) return;
+    CLAUDE_KEY=k.trim();
+    localStorage.setItem('toeic_claude_key', CLAUDE_KEY);
+  }
+
+  inp.value='';
+  inp.style.height='44px';
+  chatHistory.push({role:'user', content:msg});
+  renderChat();
+
+  const system=`你是一位親切、專業的 TOEIC 英語老師兼軍事英語顧問，用台灣繁體中文回答。
+你精通：TOEIC 考試技巧（Part 1-7）、商務英語、AIT 軍售相關英語（FMS, LOA, ITAR, defense procurement）、台灣國防採購英語。
+回答要具體實用、有例句，用 emoji 讓回覆更生動易讀，控制在 300 字以內。`;
+
+  const msgs=chatHistory.map(h=>({role:h.role, content:h.content}));
+  const btn=$$id('chat-send-btn');
+  if(btn){ btn.disabled=true; btn.textContent='思考中...'; }
+
+  try{
+    const resp=await fetch(CLAUDE_API,{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'x-api-key': CLAUDE_KEY,
+        'anthropic-version':'2023-06-01',
+        'anthropic-dangerous-direct-browser-access':'true'
+      },
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:800,system,messages:msgs})
+    });
+    if(resp.status===401){ CLAUDE_KEY=''; localStorage.removeItem('toeic_claude_key'); throw new Error('Invalid API Key'); }
+    const data=await resp.json();
+    if(data.content && data.content[0]){
+      chatHistory.push({role:'assistant', content:data.content[0].text});
+      renderChat();
+      addLog(`💬 問了老師：${msg.substring(0,25)}...`);
+    }
+  }catch(e){
+    chatHistory.push({role:'assistant', content:'⚠️ 連線失敗：'+e.message});
+    renderChat();
+  }finally{
+    if(btn){ btn.disabled=false; btn.textContent='送出'; }
+  }
+}
+
+function renderChat(){
+  const log=$$id('chat-log');
+  if(!log) return;
+  if(chatHistory.length===0){
+    log.innerHTML='<div style="text-align:center;font-size:11px;color:var(--text3)">向老師提問英文、TOEIC、或軍售考試相關的任何問題</div>';
+    return;
+  }
+  log.innerHTML=chatHistory.map(h=>{
+    const isUser=h.role==='user';
+    const bg=isUser?'var(--bluebg)':'var(--bg2)';
+    const border=isUser?'var(--blueb)':'var(--bd)';
+    const align=isUser?'flex-end':'flex-start';
+    const avatar=isUser?'👤':'🎓';
+    const textColor=isUser?'#1e3a8a':'var(--text)';
+    return `<div style="display:flex;gap:7px;align-items:flex-start;justify-content:${align}">
+      ${!isUser?`<span style="font-size:16px;flex-shrink:0;margin-top:2px">${avatar}</span>`:''}
+      <div style="max-width:85%;background:${bg};border:1px solid ${border};border-radius:${isUser?'10px 10px 2px 10px':'10px 10px 10px 2px'};padding:.6rem .85rem;font-size:12px;line-height:1.75;color:${textColor}">
+        ${h.content.replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')}
+        ${!isUser && h.content.length>30?`<button onclick="speak(\`${h.content.replace(/[`\\]/g,'').replace(/<[^>]+>/g,'').replace(/\n/g,' ').substring(0,200)}\`)" style="display:block;margin-top:5px;padding:2px 8px;border:1px solid var(--bd);border-radius:4px;font-size:10px;cursor:pointer;background:var(--bg3);color:var(--text2)">🔊 朗讀</button>`:''}
+      </div>
+      ${isUser?`<span style="font-size:16px;flex-shrink:0;margin-top:2px">${avatar}</span>`:''}
+    </div>`;
+  }).join('');
+  log.scrollTop=log.scrollHeight;
+}
+
+function clearChat(){
+  if(!chatHistory.length || confirm('確定清空所有對話？')){
+    chatHistory=[];
+    renderChat();
+  }
+}
+
+function quickChat(msg){
+  const inp=$$id('chat-input');
+  if(inp){ inp.value=msg; }
+  sendChat();
+}
+
+function chatKeyDown(e){
+  if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendChat(); }
+}
+
+// ── 練習紀錄 ──
+function addLog(item){
+  teacherSessionLog.unshift(`${new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})} ${item}`);
+  if(teacherSessionLog.length>10) teacherSessionLog.pop();
+  const el=$$id('teacher-history');
+  if(el) el.innerHTML=teacherSessionLog.map(l=>`<div style="border-bottom:1px solid var(--bd);padding:4px 0;">${l}</div>`).join('');
+}
+
+// ── 覆蓋第一個 go()，補齊所有分頁載入 ──
+function go(id){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  const sec=$$id('sec-'+id);
+  if(sec) sec.classList.add('on');
+  event?.currentTarget?.classList.add('on');
+  const map={home:'首頁',flash:'閃卡',ctx:'情境',quiz:'測驗',gram:'文法',wl:'單字庫',drill:'搭配詞',teacher:'AI老師'};
+  document.querySelectorAll('.tab').forEach(t=>{if(t.textContent.includes(map[id]))t.classList.add('on');});
+  if(id==='home')  loadHome();
+  if(id==='flash') loadFC();
+  if(id==='ctx')   loadCtx();
+  if(id==='quiz')  startQuiz();
+  if(id==='gram')  renderGram();
+  if(id==='wl')   {wlOffset=0;wlSearch();}
+  if(id==='teacher' && !teacherMode) setTeacherMode('write');
+}
+
+// ── 用戶系統 ──
+let CURRENT_USER = localStorage.getItem('toeic_uid') || '';
+
+function getUidParam(sep='?'){
+  return CURRENT_USER ? sep+'uid='+encodeURIComponent(CURRENT_USER) : '';
+}
+
+function showLoginModal(){
+  const overlay=document.createElement('div');
+  overlay.id='login-overlay';
+  overlay.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:center;justify-content:center';
+  overlay.innerHTML=`
+    <div style="background:#fff;border-radius:16px;padding:2rem 2.5rem;min-width:320px;box-shadow:0 8px 40px rgba(0,0,0,.2);text-align:center">
+      <div style="font-size:2rem;margin-bottom:.5rem">📚</div>
+      <div style="font-size:1.25rem;font-weight:700;color:#1e40af;margin-bottom:.3rem">TOEIC 英文萬字學習系統</div>
+      <div style="font-size:.85rem;color:#64748b;margin-bottom:1.5rem">請輸入你的名字或暱稱，系統將記錄你個人的學習進度</div>
+      <input id="login-input" type="text" maxlength="20" placeholder="例如：小明、Amy、student01"
+        style="width:100%;box-sizing:border-box;padding:.75rem 1rem;border:2px solid #dbeafe;border-radius:8px;font-size:1rem;outline:none;margin-bottom:1rem"
+        onkeydown="if(event.key==='Enter')doLogin()">
+      <button onclick="doLogin()"
+        style="width:100%;padding:.75rem;background:#1d4ed8;color:#fff;border:none;border-radius:8px;font-size:1rem;font-weight:600;cursor:pointer">
+        開始學習 →
+      </button>
+      <div style="margin-top:.75rem;font-size:.78rem;color:#94a3b8">名字只儲存在本機及伺服器進度資料庫，不做其他用途</div>
+    </div>`;
+  document.body.appendChild(overlay);
+  setTimeout(()=>$$id('login-input').focus(),100);
+}
+
+function doLogin(){
+  const val=($$id('login-input').value||'').trim();
+  if(!val){$$id('login-input').style.borderColor='#ef4444';return;}
+  CURRENT_USER=val;
+  localStorage.setItem('toeic_uid',val);
+  const overlay=$$id('login-overlay');
+  if(overlay) overlay.remove();
+  // 更新 topbar 顯示
+  updateUserBadge();
+  loadHome();
+}
+
+function updateUserBadge(){
+  let badge=$$id('user-badge');
+  if(!badge){
+    badge=document.createElement('span');
+    badge.id='user-badge';
+    badge.style.cssText='font-size:.8rem;background:#dbeafe;color:#1e40af;border-radius:20px;padding:2px 10px;cursor:pointer;margin-left:6px;font-weight:600';
+    badge.title='點擊切換用戶';
+    badge.onclick=switchUser;
+    const topbar=document.querySelector('.topbar');
+    if(topbar) topbar.insertBefore(badge, topbar.firstChild.nextSibling);
+  }
+  badge.textContent='👤 '+CURRENT_USER;
+}
+
+function switchUser(){
+  if(!confirm('切換用戶？當前用戶的進度不會遺失。')) return;
+  localStorage.removeItem('toeic_uid');
+  CURRENT_USER='';
+  const badge=$$id('user-badge');
+  if(badge) badge.remove();
+  showLoginModal();
+}
+
+// ── 覆寫 apiFetch / apiPost 自動帶 uid ──
+async function apiFetch(path){
+  const sep=path.includes('?')?'&':'?';
+  const url=path+(CURRENT_USER?sep+'uid='+encodeURIComponent(CURRENT_USER):'');
+  try{
+    const r=await fetch(url);
+    if(!r.ok) throw new Error(r.status);
+    $$id('api-status').className='api-status api-ok';
+    $$id('api-status').textContent='● API 連線正常';
+    return await r.json();
+  }catch(e){
+    $$id('api-status').className='api-status api-err';
+    $$id('api-status').textContent='✗ API 無法連線';
+    return null;
+  }
+}
+
+async function apiPost(path,data){
+  try{
+    const body={...data,uid:CURRENT_USER};
+    const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    return await r.json();
+  }catch(e){return null;}
+}
+
+// ── 啟動 ──
+if(!CURRENT_USER){
+  showLoginModal();
+}else{
+  updateUserBadge();
+  loadHome();
+}
+renderGram();
+</script>
+</body>
+</html>
